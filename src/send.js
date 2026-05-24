@@ -27,12 +27,18 @@ export default async function send(core) {
  * @param {Config} config
  */
 async function post(config) {
-  switch (true) {
-    case !!config.inputs.method:
-      return await new Client().post(config);
-    case !!config.inputs.webhook:
-      return await new Webhook().post(config);
-    default:
-      throw new SlackError(config.core, "No technique given to post content");
+  let Constructor;
+  if (!!config.inputs.method) {
+    Constructor = Client;
   }
+  else if (!!config.inputs.webhook) {
+    Constructor = Webhook;
+  }
+  // NOTE: This is impossible to reach. The config would have already thrown
+  // an error with this configuration
+  else {
+    throw new SlackError(config.core, "No technique given to post content");
+  }
+
+  return new Constructor().post(config);
 }

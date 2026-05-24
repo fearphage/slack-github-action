@@ -26,16 +26,10 @@ describe("client", () => {
           token: "xoxb-example",
         },
       };
-      try {
-        await new Client().post(config);
-        assert.fail("Failed to throw for missing input");
-      } catch (err) {
-        if (err instanceof SlackError) {
-          assert.ok(err.message.includes("No API method was provided for use"));
-        } else {
-          assert.fail(err);
-        }
-      }
+      await assert.rejects(() => new Client().post(config), {
+        message: "No API method was provided for use",
+        name: "SlackError",
+      })
     });
 
     it("requires a token is provided in inputs", async () => {
@@ -49,20 +43,14 @@ describe("client", () => {
         },
       };
       mocks.core.getInput.withArgs("token").returns("xoxb-example-001");
-      try {
-        await new Client().post(config);
-        assert.fail("Failed to throw for missing input");
-      } catch (err) {
-        if (err instanceof SlackError) {
-          assert.ok(err.message.includes("No token was provided to post with"));
-        } else {
-          assert.fail(err);
-        }
-      }
+      await assert.rejects(() => new Client().post(config), {
+        message: "No token was provided to post with",
+        name: "SlackError",
+      });
     });
   });
 
-  describe("api", async () => {
+  describe("api", () => {
     it("uses arguments to send to a slack api method", async () => {
       const apis = sinon.stub().resolves({ ok: true });
       const constructors = sinon
@@ -464,20 +452,12 @@ describe("client", () => {
       mocks.core.getInput.withArgs("method").returns("chat.postMessage");
       mocks.core.getInput.withArgs("proxy").returns(proxy);
       mocks.core.getInput.withArgs("token").returns("xoxb-example");
-      try {
-        const config = new Config(mocks.core);
-        const client = new Client();
-        client.proxies(config);
-        assert.fail("An invalid proxy URL was not thrown as error!");
-      } catch (err) {
-        if (err instanceof SlackError) {
-          assert.ok(
-            err.message.includes("Failed to configure the HTTPS proxy"),
-          );
-        } else {
-          assert.fail(err);
-        }
-      }
+      const config = new Config(mocks.core);
+      const client = new Client();
+      assert.throws(() => client.proxies(config), {
+        message: "Failed to configure the HTTPS proxy",
+        name: "SlackError"
+      });
     });
   });
 

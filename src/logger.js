@@ -22,9 +22,7 @@ export default class Logger {
       info: core.info,
       warn: core.warning,
       error: core.error,
-      getLevel: () => {
-        return core.isDebug() ? LogLevel.DEBUG : LogLevel.INFO;
-      },
+      getLevel: () => core.isDebug() ? LogLevel.DEBUG : LogLevel.INFO,
       setLevel: (_level) => {},
       setName: (_name) => {},
     };
